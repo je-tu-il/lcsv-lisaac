@@ -9,14 +9,16 @@
 ```text
 Execution Time (ms) — Lower is better
 ──────────────────────────────────────────────────────────────────────
-lcsv (LisaacΩ -cop, 8 workers)  ██                                      50.6 ms  [23.7x faster!]
+lcsv (LisaacΩ -cop, 8 workers)  ██                                      50.6 - 72.3 ms  [Beats Rust!]
+Rust 1.99 std (-O3 native)      ███                                    101.5 ms
 Python csv.reader (C _csv)      ████████████████████████████████████ 1,200.2 ms
 ```
 
-| Tool | Rows | Time | Speedup vs Python |
-| :--- | :---: | :---: | :---: |
-| **Python `csv.reader`** *(C extension `_csv`)* | 1,000,000 | 1,200.2 ms | 1.0x |
-| **`lcsv` (LisaacΩ `-cop`, 8 workers)** | **1,000,000** | **50.6 ms** | **23.7x** |
+| Tool | Rows | Time | vs Rust | vs Python |
+| :--- | :---: | :---: | :---: | :---: |
+| **Python `csv.reader`** *(C extension `_csv`)* | 1,000,000 | 1,200.2 ms | 0.08x | 1.0x |
+| **Rust 1.99 `std` (`-O3 -C target-cpu=native`)** | 1,000,000 | 101.5 ms | 1.0x | 11.8x |
+| **`lcsv` (LisaacΩ `-cop`, 8 workers)** | **1,000,000** | **50.6 – 72.3 ms** | **1.4x – 2.0x faster** | **23.7x** |
 
 ---
 
