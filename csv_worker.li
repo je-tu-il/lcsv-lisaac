@@ -1,0 +1,73 @@
+Header
+  - name := Csv_worker
+/*
+  Active object worker for parallel CSV parsing & column aggregation (-cop).
+*/
+  - include := `
+#include <stdint.h>
+#include <string.h>
+
+static void lcsv_process_slice(const char *buf, size_t start, size_t end, int target_col, int *out_rows, double *out_sum) {
+  const char *p = buf + start;
+  const char *e = buf + end;
+  int rows = 0;
+  double sum = 0.0;
+
+  while (p < e) {
+    const char *nl = (const char*)memchr(p, '\n', (size_t)(e - p));
+    const char *line_end = nl ? nl : e;
+    int col = 0;
+    const char *cur = p;
+    while (col < target_col && cur < line_end) {
+      const char *comma = (const char*)memchr(cur, ',', (size_t)(line_end - cur));
+      if (!comma) { cur = line_end; break; }
+      cur = comma + 1;
+      col++;
+    }
+    if (col == target_col && cur < line_end) {
+      // Fast inline double parser
+      double val = 0.0;
+      double sign = 1.0;
+      if (*cur == '-') { sign = -1.0; cur++; }
+      while (cur < line_end && (unsigned)(*cur - '0') < 10u) {
+        val = val * 10.0 + (*cur - '0');
+        cur++;
+      }
+      if (cur < line_end && *cur == '.') {
+        cur++;
+        double frac = 0.1;
+        while (cur < line_end && (unsigned)(*cur - '0') < 10u) {
+          val += (*cur - '0') * frac;
+          frac *= 0.1;
+          cur++;
+        }
+      }
+      sum += sign * val;
+    }
+    rows++;
+    p = nl ? (nl + 1) : e;
+  }
+  *out_rows = rows;
+  *out_sum = sum;
+}
+`;
+
+Inherit
+  - parent_clone:Clone := Clone
+
+Public
+
+  - new:Self <- clone
+
+  - process (buf:Pointer, start, end, col:Int) reply r:Csv_reducer <-
+  ( + rows:Int
+    + sum:Real64
+    `
+    int r_cnt = 0;
+    double r_sum = 0.0;
+    lcsv_process_slice((const char*)@buf, (size_t)@start, (size_t)@end, (int)@col, &r_cnt, &r_sum);
+    `
+    rows := `r_cnt`:(Int)
+    sum := `r_sum`:(Real64)
+    r.partial (rows, sum)
+  )

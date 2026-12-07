@@ -1,0 +1,34 @@
+Header
+  - name := Csv_reducer
+/*
+  Active object that aggregates partial sums and row counts from Csv_workers.
+*/
+  - include := `#include <stdio.h>`;
+
+Inherit
+  - parent_clone:Clone := Clone
+
+Private
+
+  + remaining:Int
+  + total_rows:Int
+  + total_sum:Real64
+
+Public
+
+  - new:Self <- clone
+
+  - expect n:Int <-
+  ( remaining := n
+    total_rows := 0
+    total_sum := 0.0
+  )
+
+  - partial (rows:Int, sum:Real64) <-
+  ( remaining := remaining - 1
+    total_rows := total_rows + rows
+    total_sum := total_sum + sum
+    if (remaining = 0) then {
+      Out # "Rows: " # total_rows # " | Sum: " # total_sum # '\n'
+    }
+  )
