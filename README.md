@@ -4,13 +4,18 @@
 
 ---
 
-## Benchmark Results
+## Visual Performance Comparison (1,000,000 Rows — 32.3 MB CSV)
 
-Measured on Windows (PowerShell `Measure-Command`) parsing & summing 1,000,000 rows (**32.3 MB CSV**):
+```text
+Execution Time (ms) — Lower is better
+──────────────────────────────────────────────────────────────────────
+lcsv (LisaacΩ -cop, 8 workers)  ██                                      50.6 ms  [23.7x faster!]
+Python csv.reader (C _csv)      ████████████████████████████████████ 1,200.2 ms
+```
 
 | Tool | Rows | Time | Speedup vs Python |
 | :--- | :---: | :---: | :---: |
-| **Python `csv.reader`** *(C extension `_csv`)* | 1,000,000 | 1200.2 ms | 1.0x |
+| **Python `csv.reader`** *(C extension `_csv`)* | 1,000,000 | 1,200.2 ms | 1.0x |
 | **`lcsv` (LisaacΩ `-cop`, 8 workers)** | **1,000,000** | **50.6 ms** | **23.7x** |
 
 ---
@@ -20,9 +25,6 @@ Measured on Windows (PowerShell `Measure-Command`) parsing & summing 1,000,000 r
 From `Lisaac/`:
 
 ```powershell
-# Compile with COP concurrency + -hyper_boost (-O3) + native arch
 .\bin\lisaac.exe projects\lcsv\lcsv.li -cop -hyper_boost -cc_option "-march=native -ffast-math" -q
-
-# Run (file + 0-based numeric column index)
 .\projects\lcsv\lcsv.exe projects\lcsv\test_50mb.csv 3
 ```
