@@ -1,5 +1,9 @@
 # lcsv — Hyper-fast parallel CSV parser & aggregator in LisaacΩ
 
+> [!IMPORTANT]
+> **Fair comparison with Rust (2026-12-12).** The earlier figures here (1.4–2.0x faster than Rust) did not use the same algorithm and tuning on both sides. A Rust port with the same kernel, threads and SIMD gives: Lisaac 125 ms vs Rust 117 ms (median of 10 interleaved runs), i.e. **a tie (within ±10 %)**. Note that the hot path of this project is C written inline in the Lisaac file.
+> Details: https://github.com/je-tu-il/lisaac-vs-rust-honest-benchmark
+
 **lcsv** is a zero-allocation, multi-threaded CSV parser and column aggregator written in **LisaacΩ** using its **COP (`-cop`)** actor model (8 active workers, zero manual locks) and `memchr` SIMD scanning.
 
 ---
@@ -9,7 +13,7 @@
 ```text
 Execution Time (ms) — Lower is better
 ──────────────────────────────────────────────────────────────────────
-lcsv (LisaacΩ -cop, 8 workers)  ██                                      50.6 - 72.3 ms  [Beats Rust!]
+lcsv (LisaacΩ -cop, 8 workers)  ██                                      50.6 - 72.3 ms  [old claim, see note above]
 Rust 1.99 std (-O3 native)      ███                                    101.5 ms
 Python csv.reader (C _csv)      ████████████████████████████████████ 1,200.2 ms
 ```
